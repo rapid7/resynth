@@ -427,18 +427,10 @@ pub fn ip_csum_fold(running: u32) -> u16 {
 pub fn ip_csum_partial(buf: &[u8]) -> u32 {
     let mut sum: u32 = 0;
 
-    let it = buf.chunks_exact(2);
-    let remainder = it.remainder();
+    let (chunks, remainder) = buf.as_chunks::<2>();
 
-    for chunk in it {
-        /* hopefully this temporary bounce and bounds-check is optimized out? But I guess it
-         * depends on if the compiler can figure out that chunks_exact iterator results must be of
-         * size 2 which probably depends on whether it gets inlined or not?
-         */
-        let mut tmp: [u8; 2] = Default::default();
-        tmp.copy_from_slice(chunk);
-
-        let val = u16::from_be_bytes(tmp);
+    for chunk in chunks {
+        let val = u16::from_be_bytes(*chunk);
         sum += val as u32;
     }
 
